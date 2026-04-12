@@ -138,7 +138,7 @@ function splitSentences(text) {
   return String(text)
     .replace(/\r/g, " ")
     .replace(/\n+/g, " ")
-    .split(/(?<=[.!?。！？]|다\.|요\.|죠\.|네\.|까\.)\s+/)
+    .split(/(?<=[.!?ã€‚ï¼ï¼Ÿ]|ë‹¤\.|ìš”\.|ì£ \.|ë„¤\.|ê¹Œ\.)\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
 }
@@ -159,7 +159,7 @@ function formatSrtTime(totalSeconds) {
 
 function shiftSrtEarlier(inputPath, outputPath, shiftSeconds = SUBTITLE_SHIFT_SECONDS) {
   if (!fs.existsSync(inputPath)) {
-    throw new Error("SRT 파일 없음: " + inputPath);
+    throw new Error("SRT íŒŒì¼ ì—†ìŒ: " + inputPath);
   }
 
   const content = fs.readFileSync(inputPath, "utf8");
@@ -197,7 +197,7 @@ function escapeSubtitlePath(filePath) {
 
 function assertFileExists(filePath, label) {
   if (!fs.existsSync(filePath)) {
-    throw new Error(`${label} 파일을 찾을 수 없습니다: ${filePath}`);
+    throw new Error(`${label} íŒŒì¼ì„ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤: ${filePath}`);
   }
 }
 
@@ -224,14 +224,14 @@ function runFfmpeg(args) {
     });
 
     ff.on("error", (err) => {
-      reject(new Error("FFmpeg 실행 실패: " + err.message));
+      reject(new Error("FFmpeg ì‹¤í–‰ ì‹¤íŒ¨: " + err.message));
     });
 
     ff.on("close", (code) => {
       if (code === 0) {
         resolve({ stdout, stderr });
       } else {
-        reject(new Error(`FFmpeg 종료 코드 ${code}\n${stderr}`));
+        reject(new Error(`FFmpeg ì¢…ë£Œ ì½”ë“œ ${code}\n${stderr}`));
       }
     });
   });
@@ -253,21 +253,21 @@ function runFfprobe(args) {
     });
 
     probe.on("error", (err) => {
-      reject(new Error("ffprobe 실행 실패: " + err.message));
+      reject(new Error("ffprobe ì‹¤í–‰ ì‹¤íŒ¨: " + err.message));
     });
 
     probe.on("close", (code) => {
       if (code === 0) {
         resolve(stdout.trim());
       } else {
-        reject(new Error(`ffprobe 종료 코드 ${code}\n${stderr}`));
+        reject(new Error(`ffprobe ì¢…ë£Œ ì½”ë“œ ${code}\n${stderr}`));
       }
     });
   });
 }
 
 async function getMediaDuration(filePath) {
-  assertFileExists(filePath, "길이 확인 대상");
+  assertFileExists(filePath, "ê¸¸ì´ í™•ì¸ ëŒ€ìƒ");
 
   const output = await runFfprobe([
     "-v", "error",
@@ -278,13 +278,13 @@ async function getMediaDuration(filePath) {
 
   const seconds = Number(output);
   if (!Number.isFinite(seconds) || seconds <= 0) {
-    throw new Error(`미디어 길이 확인 실패: ${filePath}`);
+    throw new Error(`ë¯¸ë””ì–´ ê¸¸ì´ í™•ì¸ ì‹¤íŒ¨: ${filePath}`);
   }
   return seconds;
 }
 
 async function padAudioEnd(inputPath, outputPath, seconds = 2.0) {
-  assertFileExists(inputPath, "원본 오디오");
+  assertFileExists(inputPath, "ì›ë³¸ ì˜¤ë””ì˜¤");
 
   const inputDuration = await getMediaDuration(inputPath);
 
@@ -300,9 +300,9 @@ async function padAudioEnd(inputPath, outputPath, seconds = 2.0) {
 
 async function generateMessage({ situation, tone }) {
   const toneInstructionMap = {
-    warm: "따뜻하고 부드럽고 자연스럽게",
-    romantic: "로맨틱하고 감성적으로, 하지만 과하지 않게",
-    sympathy: "조심스럽고 위로가 되는 톤으로 진심 있게",
+    warm: "ë”°ëœ»í•˜ê³  ë¶€ë“œëŸ½ê³  ìžì—°ìŠ¤ëŸ½ê²Œ",
+    romantic: "ë¡œë§¨í‹±í•˜ê³  ê°ì„±ì ìœ¼ë¡œ, í•˜ì§€ë§Œ ê³¼í•˜ì§€ ì•Šê²Œ",
+    sympathy: "ì¡°ì‹¬ìŠ¤ëŸ½ê³  ìœ„ë¡œê°€ ë˜ëŠ” í†¤ìœ¼ë¡œ ì§„ì‹¬ ìžˆê²Œ",
   };
 
   const toneInstruction =
@@ -332,7 +332,7 @@ async function generateMessage({ situation, tone }) {
   });
 
   const text = completion.choices?.[0]?.message?.content?.trim();
-  if (!text) throw new Error("메시지 생성 실패");
+  if (!text) throw new Error("ë©”ì‹œì§€ ìƒì„± ì‹¤íŒ¨");
   return text;
 }
 
@@ -411,7 +411,7 @@ async function downloadToFile(url, outputPath) {
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error(`원격 파일 다운로드 실패: ${response.status} ${response.statusText}`);
+    throw new Error(`ì›ê²© íŒŒì¼ ë‹¤ìš´ë¡œë“œ ì‹¤íŒ¨: ${response.status} ${response.statusText}`);
   }
 
   const arrayBuffer = await response.arrayBuffer();
@@ -426,7 +426,7 @@ async function createHeyGenTalkingVideo({ imageUrl, audioUrl, title }) {
     aspect_ratio: "9:16"
   };
 
-  console.log("👉 HeyGen create payload:", JSON.stringify(payload, null, 2));
+  console.log("ðŸ‘‰ HeyGen create payload:", JSON.stringify(payload, null, 2));
 
   const response = await fetch(`${HEYGEN_BASE_URL}/v2/videos`, {
     method: "POST",
@@ -444,17 +444,17 @@ async function createHeyGenTalkingVideo({ imageUrl, audioUrl, title }) {
   try {
     data = JSON.parse(raw);
   } catch {
-    throw new Error("HeyGen create 응답이 JSON이 아님: " + raw.slice(0, 300));
+    throw new Error("HeyGen create ì‘ë‹µì´ JSONì´ ì•„ë‹˜: " + raw.slice(0, 300));
   }
 
   if (!response.ok) {
-    throw new Error("HeyGen create 실패: " + (data?.message || raw));
+    throw new Error("HeyGen create ì‹¤íŒ¨: " + (data?.message || raw));
   }
 
   const videoId = data?.data?.video_id || data?.video_id;
 
   if (!videoId) {
-    throw new Error("HeyGen video_id 없음");
+    throw new Error("HeyGen video_id ì—†ìŒ");
   }
 
   return { videoId, raw: data };
@@ -480,11 +480,11 @@ async function pollHeyGenVideo(videoId) {
     try {
       data = JSON.parse(raw);
     } catch {
-      throw new Error("HeyGen status 응답이 JSON이 아님: " + raw.slice(0, 300));
+      throw new Error("HeyGen status ì‘ë‹µì´ JSONì´ ì•„ë‹˜: " + raw.slice(0, 300));
     }
 
     if (!response.ok) {
-      throw new Error("HeyGen status 실패: " + (data?.message || raw));
+      throw new Error("HeyGen status ì‹¤íŒ¨: " + (data?.message || raw));
     }
 
     const status = data?.data?.status || data?.status || "unknown";
@@ -495,18 +495,18 @@ async function pollHeyGenVideo(videoId) {
       data?.url ||
       null;
 
-    console.log("👉 HeyGen status:", status);
+    console.log("ðŸ‘‰ HeyGen status:", status);
 
     if (status === "completed") {
       if (!videoUrl) {
-        throw new Error("HeyGen 완료됐지만 video_url 없음");
+        throw new Error("HeyGen ì™„ë£Œëì§€ë§Œ video_url ì—†ìŒ");
       }
       return { status, videoUrl, raw: data };
     }
 
     if (status === "failed") {
       throw new Error(
-        "HeyGen 렌더 실패: " +
+        "HeyGen ë Œë” ì‹¤íŒ¨: " +
         (data?.data?.error?.message || data?.error || data?.message || JSON.stringify(data))
       );
     }
@@ -523,14 +523,14 @@ async function createBackgroundModeVideo({
   musicUrl,
   outputPath
 }) {
-  assertFileExists(voicePath, "나레이션");
+  assertFileExists(voicePath, "ë‚˜ë ˆì´ì…˜");
 
   const voiceDuration = await getMediaDuration(voicePath);
   const targetDuration = voiceDuration + 2.0;
 
-  console.log("🔥 MODE: background");
-  console.log("🔥 VIDEO URL:", backgroundVideoUrl);
-  console.log("🔥 MUSIC URL:", musicUrl);
+  console.log("ðŸ”¥ MODE: background");
+  console.log("ðŸ”¥ VIDEO URL:", backgroundVideoUrl);
+  console.log("ðŸ”¥ MUSIC URL:", musicUrl);
 
   await runFfmpeg([
     "-y",
@@ -565,10 +565,10 @@ async function createPhotoModeHeyGenVideo({
   const imageUrl = publicUrlForFile(imageFileName, "upload");
   const audioUrl = publicUrlForFile(audioFileName, "upload");
 
-  console.log("🔥 MODE: photo_heygen");
-  console.log("🔥 PUBLIC IMAGE URL:", imageUrl);
-  console.log("🔥 PUBLIC AUDIO URL:", audioUrl);
-  console.log("🔥 MUSIC URL:", musicUrl);
+  console.log("ðŸ”¥ MODE: photo_heygen");
+  console.log("ðŸ”¥ PUBLIC IMAGE URL:", imageUrl);
+  console.log("ðŸ”¥ PUBLIC AUDIO URL:", audioUrl);
+  console.log("ðŸ”¥ MUSIC URL:", musicUrl);
 
   const { videoId } = await createHeyGenTalkingVideo({
     imageUrl,
@@ -576,11 +576,11 @@ async function createPhotoModeHeyGenVideo({
     title
   });
 
-  console.log("👉 HeyGen videoId:", videoId);
+  console.log("ðŸ‘‰ HeyGen videoId:", videoId);
 
   const { videoUrl } = await pollHeyGenVideo(videoId);
 
-  console.log("👉 HeyGen result URL:", videoUrl);
+  console.log("ðŸ‘‰ HeyGen result URL:", videoUrl);
 
   const rawTalkingPath = path.join(outputsDir, `heygen_raw_${Date.now()}.mp4`);
 
@@ -624,8 +624,8 @@ async function createSubtitledVideo({
   subtitlePath,
   outputPath
 }) {
-  assertFileExists(inputVideoPath, "자막 넣을 영상");
-  assertFileExists(subtitlePath, "자막 파일");
+  assertFileExists(inputVideoPath, "ìžë§‰ ë„£ì„ ì˜ìƒ");
+  assertFileExists(subtitlePath, "ìžë§‰ íŒŒì¼");
 
   await runFfmpeg([
     "-y",
@@ -645,7 +645,7 @@ function cleanupFiles(paths) {
     try {
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
     } catch (err) {
-      console.warn("cleanup 실패:", filePath, err.message);
+      console.warn("cleanup ì‹¤íŒ¨:", filePath, err.message);
     }
   }
 }
@@ -672,11 +672,11 @@ async function processCreateVideoJob(jobId, payload) {
       email: email || null
     });
 
-    console.log("👉 situation:", situation);
-    console.log("👉 email:", email || "(none)");
-    console.log("👉 voice:", voice);
-    console.log("👉 tone:", tone);
-    console.log("👉 mode:", mode);
+    console.log("ðŸ‘‰ situation:", situation);
+    console.log("ðŸ‘‰ email:", email || "(none)");
+    console.log("ðŸ‘‰ voice:", voice);
+    console.log("ðŸ‘‰ tone:", tone);
+    console.log("ðŸ‘‰ mode:", mode);
 
     if (!situation) {
       throw new Error("situation is required");
@@ -693,8 +693,8 @@ async function processCreateVideoJob(jobId, payload) {
     const musicUrl = getMusicUrlByTone(tone);
     const backgroundVideoUrl = hasPhoto ? null : getVideoUrlByTone(tone);
 
-    console.log("👉 selected musicUrl:", musicUrl);
-    console.log("👉 selected videoUrl:", backgroundVideoUrl || "(photo mode)");
+    console.log("ðŸ‘‰ selected musicUrl:", musicUrl);
+    console.log("ðŸ‘‰ selected videoUrl:", backgroundVideoUrl || "(photo mode)");
 
     const timestamp = Date.now();
     const uniqueBase = `${jobId}_${timestamp}`;
@@ -719,7 +719,7 @@ async function processCreateVideoJob(jobId, payload) {
     });
 
     const message = await generateMessage({ situation, tone });
-    console.log("👉 generated message:", message);
+    console.log("ðŸ‘‰ generated message:", message);
 
     updateJob(jobId, {
       step: "generating_tts",
@@ -732,7 +732,7 @@ async function processCreateVideoJob(jobId, payload) {
       voiceGender: voice,
       outputPath: rawTtsPath
     });
-    console.log("👉 TTS 생성 완료:", rawTtsPath);
+    console.log("ðŸ‘‰ TTS ìƒì„± ì™„ë£Œ:", rawTtsPath);
 
     updateJob(jobId, {
       step: "creating_subtitles",
@@ -742,7 +742,7 @@ async function processCreateVideoJob(jobId, payload) {
     const subtitleDuration = await getMediaDuration(rawTtsPath) * 0.97;
     createSrtFromText(message, subtitlePath, subtitleDuration);
     shiftSrtEarlier(subtitlePath, subtitlePath, SUBTITLE_SHIFT_SECONDS);
-    console.log("👉 자막 생성 완료:", subtitlePath, "shift:", SUBTITLE_SHIFT_SECONDS, "baseDuration(raw):", subtitleDuration);
+    console.log("ðŸ‘‰ ìžë§‰ ìƒì„± ì™„ë£Œ:", subtitlePath, "shift:", SUBTITLE_SHIFT_SECONDS, "baseDuration(raw):", subtitleDuration);
 
     updateJob(jobId, {
       step: "padding_audio",
@@ -750,7 +750,7 @@ async function processCreateVideoJob(jobId, payload) {
     });
 
     await padAudioEnd(rawTtsPath, paddedTtsPath, 2.0);
-    console.log("👉 오디오 끝 패딩 완료:", paddedTtsPath);
+    console.log("ðŸ‘‰ ì˜¤ë””ì˜¤ ë íŒ¨ë”© ì™„ë£Œ:", paddedTtsPath);
 
     if (hasPhoto) {
       updateJob(jobId, {
@@ -758,7 +758,7 @@ async function processCreateVideoJob(jobId, payload) {
         progress: 70
       });
 
-      console.log("👉 photo mode: HeyGen talking photo + music + subtitles");
+      console.log("ðŸ‘‰ photo mode: HeyGen talking photo + music + subtitles");
       await createPhotoModeHeyGenVideo({
         imageFileName: path.basename(file.path),
         audioFileName: paddedTtsFileName,
@@ -773,7 +773,7 @@ async function processCreateVideoJob(jobId, payload) {
         progress: 70
       });
 
-      console.log("👉 background mode: S3 배경영상 + 음성 + 음악 합성");
+      console.log("ðŸ‘‰ background mode: S3 ë°°ê²½ì˜ìƒ + ìŒì„± + ìŒì•… í•©ì„±");
       await createBackgroundModeVideo({
         backgroundVideoUrl,
         voicePath: paddedTtsPath,
@@ -786,7 +786,7 @@ async function processCreateVideoJob(jobId, payload) {
         progress: 88
       });
 
-      console.log("👉 자막 입히기");
+      console.log("ðŸ‘‰ ìžë§‰ ìž…ížˆê¸°");
       await createSubtitledVideo({
         inputVideoPath: preSubtitlePath,
         subtitlePath,
@@ -794,7 +794,7 @@ async function processCreateVideoJob(jobId, payload) {
       });
     }
 
-    console.log("✅ 영상 생성 완료:", finalPath);
+    console.log("âœ… ì˜ìƒ ìƒì„± ì™„ë£Œ:", finalPath);
 
     cleanupFiles(tempFiles);
 
@@ -817,14 +817,14 @@ async function processCreateVideoJob(jobId, payload) {
     if (email) {
       try {
         await sendVideoReadyEmail(email, finalVideoUrl);
-        console.log("📧 완료 이메일 발송:", email);
+        console.log("ðŸ“§ ì™„ë£Œ ì´ë©”ì¼ ë°œì†¡:", email);
 
         updateJob(jobId, {
           email_sent: true,
           email_error: null
         });
       } catch (mailError) {
-        console.error("❌ 완료 이메일 발송 실패:", mailError.message);
+        console.error("âŒ ì™„ë£Œ ì´ë©”ì¼ ë°œì†¡ ì‹¤íŒ¨:", mailError.message);
 
         updateJob(jobId, {
           email_sent: false,
@@ -833,7 +833,7 @@ async function processCreateVideoJob(jobId, payload) {
       }
     }
   } catch (error) {
-    console.error(`❌ create-video job error [${jobId}]:`, error);
+    console.error(`âŒ create-video job error [${jobId}]:`, error);
     cleanupFiles(tempFiles);
 
     const failedEmail = (payload?.body?.email || "").trim();
@@ -849,9 +849,9 @@ async function processCreateVideoJob(jobId, payload) {
     if (failedEmail) {
       try {
         await sendVideoFailedEmail(failedEmail);
-        console.log("📧 실패 이메일 발송:", failedEmail);
+        console.log("ðŸ“§ ì‹¤íŒ¨ ì´ë©”ì¼ ë°œì†¡:", failedEmail);
       } catch (mailError) {
-        console.error("❌ 실패 이메일 발송 실패:", mailError.message);
+        console.error("âŒ ì‹¤íŒ¨ ì´ë©”ì¼ ë°œì†¡ ì‹¤íŒ¨:", mailError.message);
       }
     }
   }
@@ -1102,7 +1102,7 @@ app.post("/create-video", upload.single("photo"), async (req, res) => {
         body: req.body,
         file: req.file
       }).catch((error) => {
-        console.error(`❌ fatal background job error [${jobId}]:`, error);
+        console.error(`âŒ fatal background job error [${jobId}]:`, error);
         updateJob(jobId, {
           ok: false,
           status: "error",
@@ -1112,7 +1112,7 @@ app.post("/create-video", upload.single("photo"), async (req, res) => {
       });
     });
   } catch (error) {
-    console.error("❌ create-video enqueue error:", error);
+    console.error("âŒ create-video enqueue error:", error);
     if (req.file?.path) cleanupFiles([req.file.path]);
 
     return res.status(500).json({
@@ -1135,7 +1135,7 @@ setInterval(() => {
 }, 1000 * 60 * 30);
 
 const server = app.listen(port, () => {
-  console.log(`🔥 Server running on port ${port}`);
+  console.log(`ðŸ”¥ Server running on port ${port}`);
 });
 
 server.keepAliveTimeout = 120000;
